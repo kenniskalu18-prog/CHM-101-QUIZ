@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemistry Quiz - CHM 101/FSC 112</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .quiz-header {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        
+        .quiz-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        /* Timer */
+        #timer {
+            font-size: 20px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        /* Progress */
+        .progress-container {
+            background: #f0f2f5;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #1a2980, #26d0ce);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+        
+        /* Quiz Content */
+        .quiz-content {
+            padding: 30px;
+        }
+        
+        /* Question */
+        .question-container {
+            margin-bottom: 30px;
+        }
+        
+        .question-number {
+            color: #1a2980;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+        
+        /* Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        @media (min-width: 768px) {
+            .options-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            min-height: 70px;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background: #d1ecf1;
+            border-color: #17a2b8;
+        }
+        
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .option-label {
+            background: #6c757d;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .option-text {
+            flex-grow: 1;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+        
+        /* Navigation */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .nav-btn {
+            padding: 12px 25px;
+            background: #1a2980;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            background: #26d0ce;
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Submit Anytime Button */
+        .submit-anytime {
+            text-align: center;
+            margin: 25px 0;
+        }
+        
+        .submit-anytime-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.3);
+        }
+        
+        .submit-anytime-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+            background: linear-gradient(135deg, #218838, #1e9e8a);
+        }
+        
+        .submit-anytime-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .submit-anytime-note {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        /* Results */
+        .results-container {
+            display: none;
+            padding: 30px;
+        }
+        
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .score-display {
+            font-size: 60px;
+            font-weight: 700;
+            color: #1a2980;
+            margin: 20px 0;
+        }
+        
+        .score-percentage {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .score-message {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .score-details {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .detail-box {
+            text-align: center;
+            padding: 15px 25px;
+            background: #e9ecef;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+        
+        .detail-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a2980;
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Answers Review */
+        .answers-review {
+            margin-top: 40px;
+        }
+        
+        .review-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        
+        .review-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #dee2e6;
+        }
+        
+        .review-item.correct {
+            border-left-color: #28a745;
+            background: #e8f5e9;
+        }
+        
+        .review-item.incorrect {
+            border-left-color: #dc3545;
+            background: #ffebee;
+        }
+        
+        .review-item.unanswered {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+        
+        .review-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .review-answer {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .answer-label {
+            font-weight: 600;
+            margin-right: 10px;
+            color: #666;
+        }
+        
+        /* Actions */
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+        
+        .restart-btn {
+            background: #1a2980;
+            color: white;
+        }
+        
+        .restart-btn:hover {
+            background: #26d0ce;
+        }
+        
+        .print-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .print-btn:hover {
+            background: #218838;
+        }
+        
+        .review-btn {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .review-btn:hover {
+            background: #e0a800;
+        }
+        
+        /* Footer */
+        .quiz-footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* Modal for Submit Confirmation */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            color: #1a2980;
+            margin-bottom: 15px;
+        }
+        
+        .modal-text {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .modal-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 120px;
+        }
+        
+        .modal-confirm {
+            background: #28a745;
+            color: white;
+        }
+        
+        .modal-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .quiz-header {
+                padding: 20px;
+            }
+            
+            .quiz-title {
+                font-size: 24px;
+            }
+            
+            .quiz-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .quiz-content {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 18px;
+            }
+            
+            .option {
+                padding: 15px;
+                min-height: 60px;
+            }
+            
+            .option-label {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+            
+            .score-display {
+                font-size: 48px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .submit-anytime-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 15px 20px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .modal-buttons {
+                flex-direction: column;
+            }
+            
+            .modal-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal for Submit Confirmation -->
+    <div class="modal" id="submitModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Submit Quiz?</h2>
+            <p class="modal-text" id="modalText">
+                You have answered <span id="answeredCount">0</span> out of 50 questions.<br>
+                Are you sure you want to submit now?
+            </p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-confirm" id="confirmSubmit">Yes, Submit</button>
+                <button class="modal-btn modal-cancel" id="cancelSubmit">Continue Quiz</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quiz Container -->
+    <div class="quiz-container">
+        <!-- Header -->
+        <div class="quiz-header">
+            <h1 class="quiz-title">Chemistry Quiz</h1>
+            <p class="quiz-subtitle">CHM 101/FSC 112 - General Chemistry I</p>
+            <div id="timer">⏰ Time: 60:00</div>
+            
+            <div class="quiz-stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="question-counter">1/50</div>
+                    <div class="stat-label">Questions</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="answered-counter">0</div>
+                    <div class="stat-label">Answered</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="score-preview">0%</div>
+                    <div class="stat-label">Score Preview</div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+        
+        <!-- Quiz Content -->
+        <div class="quiz-content" id="quiz-content">
+            <div class="question-container">
+                <div class="question-number" id="question-number">Question 1 of 50</div>
+                <div class="question-text" id="question-text"></div>
+                
+                <div class="options-grid" id="options-container"></div>
+            </div>
+            
+            <div class="navigation">
+                <button class="nav-btn" id="prev-btn" disabled>
+                    ← Previous
+                </button>
+                <button class="nav-btn" id="next-btn">
+                    Next →
+                </button>
+            </div>
+            
+            <!-- Submit Anytime Button -->
+            <div class="submit-anytime">
+                <button class="submit-anytime-btn" id="submit-anytime-btn">
+                    <span>✅</span>
+                    SUBMIT QUIZ ANYTIME
+                </button>
+                <p class="submit-anytime-note">
+                    You can submit at any time, even without finishing all questions
+                </p>
+            </div>
+        </div>
+        
+        <!-- Results -->
+        <div class="results-container" id="results-container">
+            <div class="results-header">
+                <h2>Quiz Results</h2>
+                <div class="score-display" id="final-score">0/50</div>
+                <div class="score-percentage" id="score-percentage">0%</div>
+                
+                <div class="score-details">
+                    <div class="detail-box">
+                        <div class="detail-value" id="correct-count">0</div>
+                        <div class="detail-label">Correct</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-value" id="incorrect-count">0</div>
+                        <div class="detail-label">Incorrect</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-value" id="unanswered-count">50</div>
+                        <div class="detail-label">Unanswered</div>
+                    </div>
+                </div>
+                
+                <div class="score-message" id="score-message"></div>
+            </div>
+            
+            <div class="answers-review">
+                <h3 class="review-title">Answers Review</h3>
+                <div id="answers-review-container"></div>
+            </div>
+            
+            <div class="actions">
+                <button class="action-btn restart-btn" id="restart-btn">
+                    🔄 Restart Quiz
+                </button>
+                <button class="action-btn review-btn" onclick="scrollToReview()">
+                    📖 Review Answers
+                </button>
+                <button class="action-btn print-btn" onclick="window.print()">
+                    📄 Print Results
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="quiz-footer">
+        <p>CHM 101/FSC 112 - General Chemistry I Quiz | Submit Anytime Feature | Time: 60 minutes</p>
+    </div>
+
+    <script>
+        // Quiz Questions Data - 50 Chemistry Questions
+        const quizQuestions = [
+            {
+                question: "What is the basic unit of a chemical element?",
+                options: ["Molecule", "Atom", "Compound", "Ion"],
+                correct: 1,
+                explanation: "The atom is the basic unit of a chemical element, consisting of protons, neutrons, and electrons."
+            },
+            {
+                question: "How many atoms are in a molecule of O₂?",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "O₂ is a diatomic molecule containing 2 oxygen atoms."
+            },
+            {
+                question: "Which of these is a compound?",
+                options: ["O₂", "N₂", "H₂O", "He"],
+                correct: 2,
+                explanation: "H₂O (water) is a compound because it contains two different elements (hydrogen and oxygen)."
+            },
+            {
+                question: "What subatomic particle has a positive charge?",
+                options: ["Electron", "Neutron", "Proton", "Photon"],
+                correct: 2,
+                explanation: "Protons carry a positive charge and are found in the nucleus of an atom."
+            },
+            {
+                question: "An ion with a positive charge is called:",
+                options: ["Anion", "Cation", "Neutron", "Isotope"],
+                correct: 1,
+                explanation: "Cations are positively charged ions formed when atoms lose electrons."
+            },
+            {
+                question: "Which element exists as a monoatomic gas?",
+                options: ["Hydrogen", "Oxygen", "Neon", "Nitrogen"],
+                correct: 2,
+                explanation: "Noble gases like neon exist as monoatomic gases under standard conditions."
+            },
+            {
+                question: "What is the atomicity of O₃?",
+                options: ["1", "2", "3", "4"],
+                correct: 2,
+                explanation: "O₃ (ozone) is a triatomic molecule containing 3 oxygen atoms."
+            },
+            {
+                question: "Which is a polyatomic ion?",
+                options: ["Na⁺", "Cl⁻", "OH⁻", "Mg²⁺"],
+                correct: 2,
+                explanation: "OH⁻ (hydroxide) is a polyatomic ion consisting of oxygen and hydrogen atoms."
+            },
+            {
+                question: "All compounds are:",
+                options: ["Elements", "Molecules", "Atoms", "Ions"],
+                correct: 1,
+                explanation: "All compounds are molecules, but not all molecules are compounds."
+            },
+            {
+                question: "What is the formula for water?",
+                options: ["HO", "H₂O", "HO₂", "H₃O"],
+                correct: 1,
+                explanation: "Water has the chemical formula H₂O, indicating two hydrogen atoms and one oxygen atom."
+            },
+            {
+                question: "Which is an example of an ionic compound?",
+                options: ["CO₂", "H₂O", "NaCl", "O₂"],
+                correct: 2,
+                explanation: "NaCl (sodium chloride) is an ionic compound formed from sodium (metal) and chlorine (non-metal)."
+            },
+            {
+                question: "How many atoms in CaCO₃?",
+                options: ["3", "4", "5", "6"],
+                correct: 2,
+                explanation: "CaCO₃ contains 1 calcium, 1 carbon, and 3 oxygen atoms = 5 atoms total."
+            },
+            {
+                question: "What is the charge of a Group II metal ion?",
+                options: ["+1", "+2", "+3", "-1"],
+                correct: 1,
+                explanation: "Group II metals lose 2 electrons to form +2 ions."
+            },
+            {
+                question: "Which molecule is diatomic?",
+                options: ["O₃", "CO₂", "H₂", "H₂O"],
+                correct: 2,
+                explanation: "H₂ (hydrogen gas) is a diatomic molecule containing 2 hydrogen atoms."
+            },
+            {
+                question: "What type of compound is CHCl₃?",
+                options: ["Ionic", "Molecular", "Metallic", "Network covalent"],
+                correct: 1,
+                explanation: "CHCl₃ (chloroform) is a molecular compound containing only non-metals."
+            },
+            {
+                question: "The formula MgO indicates:",
+                options: ["Mg₂O₂ simplified", "Mg + O atoms", "Magnesium oxide", "All of the above"],
+                correct: 3,
+                explanation: "All statements are correct - MgO is magnesium oxide with Mg²⁺ and O²⁻ ions."
+            },
+            {
+                question: "Which is NOT a diatomic element?",
+                options: ["H₂", "N₂", "O₂", "Ar"],
+                correct: 3,
+                explanation: "Ar (argon) is a noble gas and exists as monoatomic, not diatomic."
+            },
+            {
+                question: "Atomicity refers to:",
+                options: ["Atomic number", "Atoms per molecule", "Atomic mass", "Atomic radius"],
+                correct: 1,
+                explanation: "Atomicity is the total number of atoms in one molecule of a substance."
+            },
+            {
+                question: "What is the oxidation state of oxygen in most compounds?",
+                options: ["-1", "-2", "+1", "+2"],
+                correct: 1,
+                explanation: "Oxygen typically has an oxidation state of -2 in compounds."
+            },
+            {
+                question: "Which compound contains a polyatomic ion?",
+                options: ["NaCl", "MgO", "CaCO₃", "H₂O"],
+                correct: 2,
+                explanation: "CaCO₃ contains the carbonate ion (CO₃²⁻), which is polyatomic."
+            },
+            {
+                question: "How many different elements in H₂SO₄?",
+                options: ["2", "3", "4", "5"],
+                correct: 1,
+                explanation: "H₂SO₄ contains hydrogen (H), sulfur (S), and oxygen (O) = 3 different elements."
+            },
+            {
+                question: "What is the correct formula for magnesium hydroxide?",
+                options: ["MgOH", "Mg(OH)₂", "Mg₂OH", "MgO₂H₂"],
+                correct: 1,
+                explanation: "Magnesium hydroxide is Mg(OH)₂ with Mg²⁺ and 2 OH⁻ ions."
+            },
+            {
+                question: "Which is a molecular compound?",
+                options: ["KI", "Li₂CO₃", "H₂O₂", "CaCO₃"],
+                correct: 2,
+                explanation: "H₂O₂ (hydrogen peroxide) is molecular, containing only non-metals."
+            },
+            {
+                question: "Atoms become ions by:",
+                options: ["Gaining/losing protons", "Gaining/losing electrons", "Gaining/losing neutrons", "Changing atomic number"],
+                correct: 1,
+                explanation: "Ions form when atoms gain or lose electrons, changing their charge."
+            },
+            {
+                question: "What is the atomicity of P₄?",
+                options: ["1", "2", "3", "4"],
+                correct: 3,
+                explanation: "P₄ (white phosphorus) is a tetraatomic molecule with 4 phosphorus atoms."
+            },
+            {
+                question: "Which is BOTH a molecule and a compound?",
+                options: ["O₂", "He", "CO₂", "Na⁺"],
+                correct: 2,
+                explanation: "CO₂ is both a molecule (atoms bonded) and a compound (different elements)."
+            },
+            {
+                question: "The compound Li₂CO₃ contains how many lithium atoms?",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "Li₂CO₃ has 2 lithium atoms (subscript 2 after Li)."
+            },
+            {
+                question: "What determines if a compound is ionic?",
+                options: ["Metal + Non-metal", "Non-metals only", "Same element atoms", "Number of atoms"],
+                correct: 0,
+                explanation: "Ionic compounds typically form between metals and non-metals."
+            },
+            {
+                question: "Which polyatomic ion has a -1 charge?",
+                options: ["NH₄⁺", "CO₃²⁻", "NO₃⁻", "PO₄³⁻"],
+                correct: 2,
+                explanation: "NO₃⁻ (nitrate) has a -1 charge."
+            },
+            {
+                question: "Chemical formulas ensure compounds are:",
+                options: ["Colored", "Electrically neutral", "Solid at room temperature", "Reactive"],
+                correct: 1,
+                explanation: "Chemical formulas balance charges to make compounds electrically neutral."
+            },
+            {
+                question: "What is the atomicity of glucose (C₆H₁₂O₆)?",
+                options: ["12", "18", "24", "30"],
+                correct: 2,
+                explanation: "6 carbon + 12 hydrogen + 6 oxygen = 24 atoms total."
+            },
+            {
+                question: "Which is the formula for sulfuric acid?",
+                options: ["H₂SO₃", "H₂SO₄", "H₂S", "HSO₄"],
+                correct: 1,
+                explanation: "Sulfuric acid is H₂SO₄."
+            },
+            {
+                question: "What charge does aluminum typically have?",
+                options: ["+1", "+2", "+3", "-3"],
+                correct: 2,
+                explanation: "Aluminum (Group 13) typically forms Al³⁺ ions."
+            },
+            {
+                question: "How many oxygen atoms in Ca(H₂PO₄)₂?",
+                options: ["4", "6", "8", "10"],
+                correct: 2,
+                explanation: "4 oxygen in H₂PO₄ × 2 = 8 oxygen atoms."
+            },
+            {
+                question: "Which is a cation?",
+                options: ["Cl⁻", "O²⁻", "Na⁺", "SO₄²⁻"],
+                correct: 2,
+                explanation: "Na⁺ is a cation (positively charged ion)."
+            },
+            {
+                question: "What type of bonding in NaCl?",
+                options: ["Covalent", "Ionic", "Metallic", "Hydrogen"],
+                correct: 1,
+                explanation: "NaCl has ionic bonding between Na⁺ and Cl⁻ ions."
+            },
+            {
+                question: "How many valence electrons in nitrogen?",
+                options: ["3", "5", "7", "8"],
+                correct: 1,
+                explanation: "Nitrogen (Group 15) has 5 valence electrons."
+            },
+            {
+                question: "Which element is a metalloid?",
+                options: ["Na", "Si", "Cl", "Ar"],
+                correct: 1,
+                explanation: "Silicon (Si) is a metalloid with properties between metals and non-metals."
+            },
+            {
+                question: "What is the formula for ammonia?",
+                options: ["NH₃", "NH₄⁺", "NO₂", "N₂H₄"],
+                correct: 0,
+                explanation: "Ammonia is NH₃."
+            },
+            {
+                question: "How many protons in carbon-12?",
+                options: ["6", "12", "18", "24"],
+                correct: 0,
+                explanation: "All carbon atoms have 6 protons; the 12 refers to mass number."
+            },
+            {
+                question: "Which has the highest atomicity?",
+                options: ["He", "O₂", "O₃", "S₈"],
+                correct: 3,
+                explanation: "S₈ has 8 atoms, the highest atomicity among these options."
+            },
+            {
+                question: "What is the charge of phosphate ion?",
+                options: ["-1", "-2", "-3", "-4"],
+                correct: 2,
+                explanation: "Phosphate ion is PO₄³⁻ with -3 charge."
+            },
+            {
+                question: "Which compound is organic?",
+                options: ["NaCl", "CO₂", "CH₄", "H₂O"],
+                correct: 2,
+                explanation: "CH₄ (methane) is an organic compound containing carbon."
+            },
+            {
+                question: "How many electrons in neutral oxygen atom?",
+                options: ["6", "8", "16", "32"],
+                correct: 1,
+                explanation: "Oxygen has atomic number 8, so it has 8 electrons when neutral."
+            },
+            {
+                question: "What is the formula for calcium phosphate?",
+                options: ["CaPO₄", "Ca₃(PO₄)₂", "Ca₂P₃O₈", "Ca(H₂PO₄)₂"],
+                correct: 1,
+                explanation: "Calcium phosphate is Ca₃(PO₄)₂."
+            },
+            {
+                question: "Which is an anion?",
+                options: ["Mg²⁺", "Al³⁺", "S²⁻", "K⁺"],
+                correct: 2,
+                explanation: "S²⁻ is an anion (negatively charged ion)."
+            },
+            {
+                question: "How many hydrogen atoms in (NH₄)₂SO₄?",
+                options: ["4", "6", "8", "10"],
+                correct: 2,
+                explanation: "2 NH₄⁺ ions × 4 hydrogen each = 8 hydrogen atoms."
+            },
+            {
+                question: "What is the atomic mass unit?",
+                options: ["Gram", "Mole", "Amu", "Liter"],
+                correct: 2,
+                explanation: "Atomic mass is measured in atomic mass units (amu)."
+            },
+            {
+                question: "Which has ionic character?",
+                options: ["Cl₂", "HCl", "NaCl", "CH₄"],
+                correct: 2,
+                explanation: "NaCl has the highest ionic character due to metal-nonmetal combination."
+            },
+            {
+                question: "What is the formula for carbon dioxide?",
+                options: ["CO", "CO₂", "C₂O", "C₃O₂"],
+                correct: 1,
+                explanation: "Carbon dioxide is CO₂ with one carbon and two oxygen atoms."
+            }
+        ];
+
+        // Quiz State
+        let currentQuestion = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let score = 0;
+        let timeLeft = 60 * 60; // 60 minutes in seconds
+        let timerInterval;
+        let quizCompleted = false;
+
+        // DOM Elements
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitAnytimeBtn = document.getElementById('submit-anytime-btn');
+        const questionCounter = document.getElementById('question-counter');
+        const answeredCounter = document.getElementById('answered-counter');
+        const scorePreview = document.getElementById('score-preview');
+        const progressBar = document.getElementById('progress-bar');
+        const timer = document.getElementById('timer');
+        const quizContent = document.getElementById('quiz-content');
+        const resultsContainer = document.getElementById('results-container');
+        const finalScore = document.getElementById('final-score');
+        const scorePercentage = document.getElementById('score-percentage');
+        const scoreMessage = document.getElementById('score-message');
+        const correctCount = document.getElementById('correct-count');
+        const incorrectCount = document.getElementById('incorrect-count');
+        const unansweredCount = document.getElementById('unanswered-count');
+        const answersReviewContainer = document.getElementById('answers-review-container');
+        const restartBtn = document.getElementById('restart-btn');
+        const submitModal = document.getElementById('submitModal');
+        const modalText = document.getElementById('modalText');
+        const answeredCount = document.getElementById('answeredCount');
+        const confirmSubmit = document.getElementById('confirmSubmit');
+        const cancelSubmit = document.getElementById('cancelSubmit');
+
+        // Initialize Quiz
+        function initQuiz() {
+            loadQuestion(currentQuestion);
+            updateProgress();
+            startTimer();
+            
+            // Event Listeners
+            prevBtn.addEventListener('click', goToPrevQuestion);
+            nextBtn.addEventListener('click', goToNextQuestion);
+            submitAnytimeBtn.addEventListener('click', showSubmitModal);
+            restartBtn.addEventListener('click', restartQuiz);
+            confirmSubmit.addEventListener('click', submitQuiz);
+            cancelSubmit.addEventListener('click', closeSubmitModal);
+            
+            // Close modal when clicking outside
+            submitModal.addEventListener('click', function(e) {
+                if (e.target === submitModal) {
+                    closeSubmitModal();
+                }
+            });
+            
+            // Update navigation button states
+            updateNavigationButtons();
+        }
+
+        // Load Question
+        function loadQuestion(index) {
+            const question = quizQuestions[index];
+            
+            // Update question display
+            questionNumber.textContent = `Question ${index + 1} of ${quizQuestions.length}`;
+            questionText.textContent = question.question;
+            
+            // Clear options
+            optionsContainer.innerHTML = '';
+            
+            // Create options
+            const optionLabels = ['A', 'B', 'C', 'D'];
+            question.options.forEach((option, i) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (userAnswers[index] === i) {
+                    optionDiv.classList.add('selected');
+                }
+                
+                optionDiv.innerHTML = `
+                    <div class="option-label">${optionLabels[i]}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionDiv.addEventListener('click', () => selectOption(i));
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update counters
+            updateCounters();
+        }
+
+        // Select Option
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestion] = optionIndex;
+            
+            // Update UI
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, i) => {
+                option.classList.remove('selected');
+                if (i === optionIndex) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            updateCounters();
+            updateNavigationButtons();
+            
+            // Auto-save progress
+            saveProgress();
+        }
+
+        // Update Counters
+        function updateCounters() {
+            const answered = userAnswers.filter(answer => answer !== null).length;
+            const correct = calculateScore();
+            
+            questionCounter.textContent = `${currentQuestion + 1}/${quizQuestions.length}`;
+            answeredCounter.textContent = answered;
+            scorePreview.textContent = `${Math.round((correct / quizQuestions.length) * 100)}%`;
+            
+            // Update progress bar
+            progressBar.style.width = `${((currentQuestion + 1) / quizQuestions.length) * 100}%`;
+        }
+
+        // Calculate Current Score
+        function calculateScore() {
+            let correct = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer !== null && answer === quizQuestions[index].correct) {
+                    correct++;
+                }
+            });
+            return correct;
+        }
+
+        // Calculate Detailed Statistics
+        function calculateStatistics() {
+            let correct = 0;
+            let incorrect = 0;
+            let unanswered = 0;
+            
+            userAnswers.forEach((answer, index) => {
+                if (answer === null) {
+                    unanswered++;
+                } else if (answer === quizQuestions[index].correct) {
+                    correct++;
+                } else {
+                    incorrect++;
+                }
+            });
+            
+            return { correct, incorrect, unanswered };
+        }
+
+        // Update Navigation Buttons
+        function updateNavigationButtons() {
+            // Previous button
+            prevBtn.disabled = currentQuestion === 0;
+            
+            // Next button
+            nextBtn.disabled = currentQuestion === quizQuestions.length - 1;
+        }
+
+        // Navigate to Previous Question
+        function goToPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion(currentQuestion);
+                updateNavigationButtons();
+            }
+        }
+
+        // Navigate to Next Question
+        function goToNextQuestion() {
+            if (currentQuestion < quizQuestions.length - 1) {
+                currentQuestion++;
+                loadQuestion(currentQuestion);
+                updateNavigationButtons();
+            }
+        }
+
+        // Show Submit Confirmation Modal
+        function showSubmitModal() {
+            const answered = userAnswers.filter(answer => answer !== null).length;
+            answeredCount.textContent = answered;
+            
+            // Update modal text based on progress
+            if (answered === 0) {
+                modalText.innerHTML = "You haven't answered any questions yet.<br>Are you sure you want to submit?";
+            } else if (answered < quizQuestions.length) {
+                const unanswered = quizQuestions.length - answered;
+                modalText.innerHTML = `You have answered <strong>${answered}</strong> out of ${quizQuestions.length} questions.<br>
+                                      <strong>${unanswered}</strong> questions will be marked as unanswered.<br>
+                                      Are you sure you want to submit now?`;
+            } else {
+                modalText.innerHTML = "You have answered all questions!<br>Ready to submit your quiz?";
+            }
+            
+            submitModal.style.display = 'flex';
+        }
+
+        // Close Submit Modal
+        function closeSubmitModal() {
+            submitModal.style.display = 'none';
+        }
+
+        // Timer Functions
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!quizCompleted) {
+                        submitQuiz();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timer.textContent = `⏰ Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Change color when time is running low
+            if (timeLeft <= 300) { // 5 minutes
+                timer.style.background = 'rgba(220, 53, 69, 0.3)';
+            }
+        }
+
+        // Submit Quiz
+        function submitQuiz() {
+            quizCompleted = true;
+            clearInterval(timerInterval);
+            closeSubmitModal();
+            
+            // Calculate final score
+            score = calculateScore();
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            const stats = calculateStatistics();
+            
+            // Show results
+            quizContent.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            
+            // Display results
+            finalScore.textContent = `${score}/${quizQuestions.length}`;
+            scorePercentage.textContent = `${percentage}%`;
+            correctCount.textContent = stats.correct;
+            incorrectCount.textContent = stats.incorrect;
+            unansweredCount.textContent = stats.unanswered;
+            
+            // Set score message
+            let message = '';
+            if (percentage >= 90) {
+                message = "🎉 Excellent! You've mastered chemistry fundamentals!";
+            } else if (percentage >= 75) {
+                message = "👍 Very good! You have a solid understanding of chemistry concepts.";
+            } else if (percentage >= 60) {
+                message = "📚 Good effort! Review the areas you missed for improvement.";
+            } else if (percentage >= 40) {
+                message = "📖 Fair. Consider reviewing the lecture materials again.";
+            } else {
+                message = "💡 Needs more study. Please review all chemistry concepts thoroughly.";
+            }
+            
+            // Add encouragement for incomplete quizzes
+            if (stats.unanswered > 0) {
+                message += `\n\nNote: You left ${stats.unanswered} question${stats.unanswered > 1 ? 's' : ''} unanswered.`;
+            }
+            
+            scoreMessage.textContent = message;
+            
+            // Display answers review
+            displayAnswersReview();
+            
+            // Clear saved progress
+            localStorage.removeItem('chemistryQuizProgress');
+        }
+
+        // Display Answers Review
+        function displayAnswersReview() {
+            answersReviewContainer.innerHTML = '';
+            
+            quizQuestions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correct;
+                const isUnanswered = userAnswer === null;
+                const optionLabels = ['A', 'B', 'C', 'D'];
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `review-item ${isUnanswered ? 'unanswered' : (isCorrect ? 'correct' : 'incorrect')}`;
+                
+                let userAnswerText = '';
+                if (isUnanswered) {
+                    userAnswerText = '<em>Not answered</em>';
+                } else {
+                    userAnswerText = `<strong>${optionLabels[userAnswer]}. ${question.options[userAnswer]}</strong> ${isCorrect ? '✓' : '✗'}`;
+                }
+                
+                reviewItem.innerHTML = `
+                    <div class="review-question">
+                        ${index + 1}. ${question.question}
+                    </div>
+                    <div class="review-answer">
+                        <div>
+                            <span class="answer-label">Your answer:</span>
+                            ${userAnswerText}
+                        </div>
+                        <div>
+                            <span class="answer-label">Correct answer:</span>
+                            <strong>${optionLabels[question.correct]}. ${question.options[question.correct]}</strong>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 14px; color: #666;">
+                            ${question.explanation}
+                        </div>
+                    </div>
+                `;
+                
+                answersReviewContainer.appendChild(reviewItem);
+            });
+        }
+
+        // Restart Quiz
+        function restartQuiz() {
+            // Reset state
+            currentQuestion = 0;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            score = 0;
+            timeLeft = 60 * 60;
+            quizCompleted = false;
+            
+            // Reset UI
+            quizContent.style.display = 'block';
+            resultsContainer.style.display = 'none';
+            
+            // Reload first question
+            loadQuestion(0);
+            updateProgress();
+            updateNavigationButtons();
+            
+            // Restart timer
+            clearInterval(timerInterval);
+            startTimer();
+            timer.style.background = 'rgba(255, 255, 255, 0.2)';
+        }
+
+        // Scroll to Review Section
+        function scrollToReview() {
+            const reviewTitle = document.querySelector('.review-title');
+            reviewTitle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Save Progress
+        function saveProgress() {
+            const progress = {
+                currentQuestion,
+                userAnswers,
+                timeLeft
+            };
+            localStorage.setItem('chemistryQuizProgress', JSON.stringify(progress));
+        }
+
+        // Load Progress
+        function loadProgress() {
+            const saved = localStorage.getItem('chemistryQuizProgress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                currentQuestion = progress.currentQuestion || 0;
+                userAnswers = progress.userAnswers || new Array(quizQuestions.length).fill(null);
+                timeLeft = progress.timeLeft || 60 * 60;
+                
+                // Ask if user wants to continue
+                if (confirm('Found saved progress. Continue where you left off?')) {
+                    loadQuestion(currentQuestion);
+                    updateCounters();
+                    updateNavigationButtons();
+                } else {
+                    localStorage.removeItem('chemistryQuizProgress');
+                }
+            }
+        }
+
+        // Update Progress
+        function updateProgress() {
+            updateCounters();
+            updateNavigationButtons();
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            loadProgress();
+            initQuiz();
+        });
+
+        // Auto-save before page unload
+        window.addEventListener('beforeunload', () => {
+            if (!quizCompleted) {
+                saveProgress();
+            }
+        });
+    </script>
+</body>
+</html>
